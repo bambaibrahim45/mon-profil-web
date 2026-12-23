@@ -1,0 +1,66 @@
+<html>
+    <head>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header class="topbar"> 
+            <h1>   Mon profil de futur développeur </h1>
+            <nav aria-label="Navigation principale">
+                <a href="#objectifs">Objectifs</a>
+                <a href="#liens">Liens</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </header>
+
+        <main>
+            <section id="objectifs">
+                <h2>Mes objectis prioritaires</h2>
+                <p>je sui en apprentissage structuré (12h/semaine) pour viser l'ESN, la banque/fintech ou remote.</p>
+                <ul>
+                    <li>Maîtriser HTML, CSS et javaScript</li>
+                    <li>Construitre des API fiables et sécurisées</li>
+                    <li>Déployer avec Git, GitHub et Docker</li>
+                </ul>
+            </section>
+
+            <section id="liens">
+                <h2>Liens utiles</h2>
+                <p>
+                    <a href="https://developer.mozilla.org/fr/docs/Web/HTML" target="_blank" rel="noopener noreferrer">MDN web Docs (HTML)</a>
+                </p>
+            </section>
+
+            <section id="contact">
+                <h2>Me contacter</h2>
+                <form action="#" method="post">
+                    <div class="champ">
+                        <label for="nom">Nom complet</label><br>
+                    <input id="nom" name="nom" type="text" required placeholder="Ex. Koné Moussa">
+                </div>
+                
+                <div class="champ">
+                    <label for="email">Adresse e-mail</label><br>
+                    <input id="email" name="email" type="email" required placeholder="exemple@domaine.com">
+                </div>
+                
+                <div class="champ">
+                    <label for="objet">Objet:</label>
+                    <input type="text">
+                </div>
+                
+                <div class="champ">
+                    <label for="message">Message</label><br>
+                    <textarea id="message" name="message" rows="4" required placeholder="Écris ton message ici..."></textarea>
+                </div>
+                
+                <button type="submit">Envoyer</button>
+                    
+                </form>
+            </section>
+        </main>
+
+        <footer>
+            <p>Page d'entrainement HTML - Session 6</p>
+        </footer>
+    </body>
+</html>

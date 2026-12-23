@@ -1,0 +1,102 @@
+/* Réinitialisation simple et typographie */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6f9;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+header {
+    background-color: #1b365d;
+    color: #ffffff;
+    padding: 20px;
+    border-bottom: 4px solid #2563eb;
+}
+
+header a {
+    color: #e2e8f0;
+    text-decoration: none;
+    margin-right: 12px;
+}
+
+main {
+    max-width: 800px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+section {
+    background-color: #ffffff;
+    padding: 20px;
+    margin-bottom: 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+h1, h2 {
+    margin-top: 0;
+    color: #1b365d;
+}
+
+header h1 {
+    color: #ffffff;
+}
+
+button {
+    background-color: #1e293b;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+.champ{
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.topbar{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 16px;
+}
+.nav-links a {
+    margin-right: 0;
+}
+
+-- centrer et aligner les cartes ou le formulaire --
+
+.cartes{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.cartes > section {
+    flex: 1 1 320px;
+    margin-bottom: 0;
+}
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 16px;
+}
