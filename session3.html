@@ -32,6 +32,34 @@
 
             <section id="competences">
                 <h2>Compétences &amp; projets</h2>
+                <!-- Barre de filtres pour rechercher et filtrer les compétences dynamiquement -->
+                <div class="filtres-competences">
+                    <!-- Champ de recherche texte (titre, domaine, priorité) -->
+                    <label for="recherche-competence">Recherche</label>
+                    <input type="search" id="recherche-competence" placeholder="Ex. SQL, Git, DOM...">
+
+                    <!-- Filtre par priorité -->
+                    <label for="filtre-priorite">Priorité</label>
+                    <select id="filtre-priorite">
+                        <option value="toutes">Toutes</option>
+                        <option value="Haute">Haute</option>
+                        <option value="Moyenne">Moyenne</option>
+                    </select>
+                </div>
+                <!-- Barre de filtres pour rechercher et filtrer les compétences dynamiquement -->
+                <div class="filtres-competences">
+                    <!-- Champ de recherche texte (titre, domaine, priorité) -->
+                    <label for="recherche-competence">Recherche</label>
+                    <input type="search" id="recherche-competence" placeholder="Ex. SQL, Git, DOM...">
+
+                    <!-- Filtre par priorité -->
+                    <label for="filtre-priorite">Priorité</label>
+                    <select id="filtre-priorite">
+                        <option value="toutes">Toutes</option>
+                        <option value="Haute">Haute</option>
+                        <option value="Moyenne">Moyenne</option>
+                    </select>
+                </div>
                 <div id="liste-competences" class="cartes"></div>
             </section>
 

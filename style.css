@@ -115,7 +115,7 @@ footer {
 }
 .champ-invalide{
     border-color: #b91c1c !important;
-    backgroun-color: #fef2f2;
+    background-color: #fef2f2;
 }
 /* Style d'une carte générée dynamiquement par JavaScript */
 .carte-competence {
