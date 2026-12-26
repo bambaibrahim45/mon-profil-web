@@ -4,6 +4,77 @@ const messageStatut = document.querySelector("#message-statut");
 const champNom = document.querySelector("#nom");
 const champEmail = document.querySelector("#email");
 const champMessage = document.querySelector("#message");
+const boutonEffacer = document.querySelector("#btn-effacer-historique");
+
+// Sélectionne les contrôles de filtrage et la zone de compteur
+const champRecherche = document.querySelector("#recherche-competence");
+const selectPriorite = document.querySelector("#filtre-priorite");
+
+// Retourne un nouveau tableau filtré sans muter le tableau source "competences"
+function filtrerCompetences(liste, texteRecherche, prioriteChoisie) {
+    // Normalise la recherche (minuscules + suppression des espaces extrêmes)
+    const terme = texteRecherche.trim().toLowerCase();
+
+    // Conserve uniquement les éléments qui satisfont les deux critères
+    return liste.filter(function (item) {
+        // Vérifie la correspondance texte sur titre, domaine et niveau
+        const matchTexte =
+            terme === "" ||
+            item.titre.toLowerCase().includes(terme) ||
+            item.domaine.toLowerCase().includes(terme) ||
+            item.niveau.toLowerCase().includes(terme);
+
+        // Vérifie la correspondance de priorité
+        const matchPriorite =
+            prioriteChoisie === "toutes" || item.priorite === prioriteChoisie;
+
+        // L'élément est retenu si les deux conditions sont vraies
+        return matchTexte && matchPriorite;
+    });
+}
+
+// Coordonne le calcul et le rendu de la liste filtrée
+function mettreAJourAffichageCompetences() {
+    // Vérifie que le conteneur existe avant de manipuler le DOM
+    if (!conteneurCompetences) {
+        return;
+   }
+
+    // Lit les valeurs courantes des filtres (avec valeurs par défaut sûres)
+    const texte = champRecherche ? champRecherche.value : "";
+    const priorite = selectPriorite ? selectPriorite.value : "toutes";
+
+    // Calcule la sous-liste à afficher
+    const resultats = filtrerCompetences(competences, texte, priorite);
+
+    // Réutilise la fonction de rendu sécurisé de la Session 11
+    afficherCompetences(resultats, conteneurCompetences);
+}
+
+// Branche les événements de mise à jour en temps réel
+if (champRecherche) {
+    champRecherche.addEventListener("input", mettreAJourAffichageCompetences);
+}
+if (selectPriorite) {
+    selectPriorite.addEventListener("change", mettreAJourAffichageCompetences);
+}
+
+// Premier rendu au chargement de la page
+mettreAJourAffichageCompetences();
+
+if (boutonEffacer && listeHistorique) {
+    boutonEffacer.addEventListener("click", function () {
+        localStorage.removeItem(CLE_MESSAGES);
+
+        historiqueMessages = [];
+        afficherHistorique(historiqueMessages, listeHistorique);
+
+        if (messageStatut){
+             afficherEtat(messageStatut, "Historique local effacé", "succes");
+        }
+
+    });
+}
 
 // 2. Vérifie que tous les éléments nécessaires existent dans le DOM
 if (formulaire && messageStatut && champNom && champEmail && champMessage) {
@@ -40,10 +111,151 @@ const competences = [
         priorite: "Haute"
     }
 ];
+// Table de correspondance numérique pour trier les priorités de façon déterministe
+const POIDS_PRIORITE = {
+    Haute: 2,
+    Moyenne: 1,
+    Basse: 0
+};
+
+// Retourne un nouveau tableau trié sans modifier la liste reçue
+function trierCompetences(liste, modeTri) {
+    // Copie le tableau pour éviter toute mutation inattendue
+    const copie = [...liste];
+
+    // Tri alphabétique croissant sur le titre (respecte les accents français)
+    if (modeTri === "titre-asc") {
+        return copie.sort(function (a, b) {
+            return a.titre.localeCompare(b.titre, "fr", { sensitivity: "base" });
+        });
+    }
+
+    // Tri alphabétique décroissant sur le titre
+    if (modeTri === "titre-desc") {
+        return copie.sort(function (a, b) {
+            return b.titre.localeCompare(a.titre, "fr", { sensitivity: "base" });
+        });
+    }
+
+    // Tri par priorité décroissante, puis par titre en cas d'égalité
+    if (modeTri === "priorite-desc") {
+        return copie.sort(function (a, b) {
+            const diff = (POIDS_PRIORITE[b.priorite] ?? 0) - (POIDS_PRIORITE[a.priorite] ?? 0);
+            return diff !== 0 ? diff : a.titre.localeCompare(b.titre, "fr", { sensitivity: "base" });
+        });
+    }
+
+    // Ordre par défaut : retourne la copie telle quelle
+    return copie;
+}
+
+// Clé dédiée aux préférences de filtrage/tri (distincte de CLE_MESSAGES)
+const CLE_FILTRES_COMPETENCES = "profil_filtres_competences";
+
+// Sélectionne les nouveaux contrôles DOM
+const selectTri = document.querySelector("#tri-competences");
+const boutonResetFiltres = document.querySelector("#btn-reset-filtres");
+
+// Sauvegarde l'état courant des filtres et du tri dans localStorage
+function sauvegarderFiltres(etat) {
+    try {
+        localStorage.setItem(CLE_FILTRES_COMPETENCES, JSON.stringify(etat));
+    } catch (erreur) {
+        console.error("Erreur sauvegarde filtres :", erreur);
+    }
+}
+
+// Charge les filtres sauvegardés (ou des valeurs par défaut sûres)
+function chargerFiltres() {
+    const defaut = { recherche: "", priorite: "toutes", tri: "defaut" };
+    const brut = localStorage.getItem(CLE_FILTRES_COMPETENCES);
+    if (!brut) {
+        return defaut;
+    }
+
+    try {
+        const parsed = JSON.parse(brut);
+        return {
+            recherche: typeof parsed.recherche === "string" ? parsed.recherche : "",
+            priorite: typeof parsed.priorite === "string" ? parsed.priorite : "toutes",
+            tri: typeof parsed.tri === "string" ? parsed.tri : "defaut"
+        };
+    } catch (erreur) {
+        console.error("Erreur lecture filtres :", erreur);
+        return defaut;
+    }
+}
+
+// Applique l'état sauvegardé aux contrôles HTML au chargement
+function restaurerFiltresUI() {
+    const etat = chargerFiltres();
+    if (champRecherche) champRecherche.value = etat.recherche;
+    if (selectPriorite) selectPriorite.value = etat.priorite;
+    if (selectTri) selectTri.value = etat.tri;
+}
+
+// Coordonne filtrage, tri, persistance localStorage, rendu et compteur
+function mettreAJourAffichageCompetences() {
+    if (!conteneurCompetences) {
+        return;
+    }
+
+    // 1. Lit l'état courant des contrôles
+    const texte = champRecherche ? champRecherche.value : "";
+    const priorite = selectPriorite ? selectPriorite.value : "toutes";
+    const tri = selectTri ? selectTri.value : "defaut";
+
+    // 2. Persiste les préférences de vue
+    if(doitSauvegarder){
+        sauvegarderFiltres({ recherche: texte, priorite: priorite, tri: tri });
+    }
+    // 3. Filtre puis trie sans muter "competences"
+    const filtrees = filtrerCompetences(competences, texte, priorite);
+    const resultatFinal = trierCompetences(filtrees, tri);
+
+    // 4. Met à jour la liste visible et le compteur
+    afficherCompetences(resultatFinal, conteneurCompetences);
+    if (compteurCompetences) {
+        const libelle = resultatFinal.length <= 1 ? "compétence affichée" : "compétences affichées";
+        compteurCompetences.textContent = `${resultatFinal.length} / ${competences.length} ${libelle}`;
+    }
+}
+
+// Écouteurs de changement
+if (champRecherche) {
+    champRecherche.addEventListener("input", mettreAJourAffichageCompetences);
+}
+if (selectPriorite) {
+    selectPriorite.addEventListener("change", mettreAJourAffichageCompetences);
+}
+if (selectTri) {
+    selectTri.addEventListener("change", mettreAJourAffichageCompetences);
+}
+if (boutonResetFiltres) {
+    boutonResetFiltres.addEventListener("click", function () {
+        if (champRecherche) champRecherche.value = "";
+        if (selectPriorite) selectPriorite.value = "toutes";
+        if (selectTri) selectTri.value = "defaut";
+        localStorage.removeItem(CLE_FILTRES_COMPETENCES);
+        mettreAJourAffichageCompetences();
+    });
+}
+
+// Initialisation : restaure les filtres puis affiche la liste
+restaurerFiltresUI();
+mettreAJourAffichageCompetences();
 // Fonction qui génère et affiche les cartes de compétences dans le conteneur cible
 function afficherCompetences(liste, conteneur) {
     // Vide le conteneur avant d'insérer (évite les doublons si on rappelle la fonction)
     conteneur.innerHTML = "";
+
+    if (liste.length === 0) {
+        const videEl = document.createElement("p");
+        videEl.classList.add("messagz-vide");
+        videEl.textContent = "Aucune compétence ne correspond à ce filtre.";
+        conteneur.appendChild(videEl);
+        return;
+    }
 
     // Parcourt chaque objet "item" du tableau
     liste.forEach(function (item) {
